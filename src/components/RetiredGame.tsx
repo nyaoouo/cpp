@@ -2,6 +2,7 @@ import { Alignment, AnchorButton, Button, H2, Icon, type IconName, Navbar, Tag }
 import { type ReactNode, memo, useState } from 'react'
 import { RetiredGameInfo } from '../games'
 import { LocaleButton } from '../locales'
+import { appPath, appPathname } from '../obs'
 import { gt } from '../pkg/gt'
 import { ThemeButton } from './ThemeMenu'
 import { AppToaster } from './Toaster'
@@ -73,13 +74,13 @@ export const RetiredGame = memo(
     const [opened, setOpened] = useState(false)
     const { archive, source, farewell } = retired
     // The archive is the same app at an older commit, so the same path opens the same profile there.
-    const archiveHref = archive + location.pathname
+    const archiveHref = archive + appPathname()
     const profile = { text: instanceName ? decodeURIComponent(instanceName) : gt.pgettext('profile name', '默认') }
     const name = game.toUpperCase()
     const clearData = async () => {
       if (!(await confirmClearUserData())) return
       await removeStoredUserData(game, instanceName)
-      location.href = '/'
+      location.href = appPath('/')
     }
 
     // I10N: %s: game codename
@@ -120,8 +121,14 @@ export const RetiredGame = memo(
         <Navbar fixedToTop={true}>
           <Navbar.Group align={Alignment.LEFT}>
             <Navbar.Heading style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
-              <a href="/" style={{ display: 'flex', alignItems: 'center', color: 'inherit' }}>
-                <img src="/favicon.png" alt="Closure++ logo" width="24" height="24" style={{ marginRight: 4 }} />
+              <a href={appPath('/')} style={{ display: 'flex', alignItems: 'center', color: 'inherit' }}>
+                <img
+                  src={appPath('/favicon.png')}
+                  alt="Closure++ logo"
+                  width="24"
+                  height="24"
+                  style={{ marginRight: 4 }}
+                />
                 <code>{`Closure++`}</code>
               </a>
             </Navbar.Heading>

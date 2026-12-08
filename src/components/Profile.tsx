@@ -1,6 +1,7 @@
 import { MenuDivider, MenuItem } from '@blueprintjs/core'
 import { memo, useMemo } from 'react'
 import { useCpp } from '../Cpp'
+import { appPath } from '../obs'
 import { formatProfileName, getProfiles } from '../profiles'
 
 export const ProfileTitle = memo(({ codename, profile }: { codename: string; profile: string }) => {
@@ -41,13 +42,13 @@ export const ProfileMenu = memo(() => {
       {profiles.map((profile) => (
         <MenuItem
           key={profile[0] + '/' + profile[1]}
-          href={`/${profile[0]}/${profile[1]}`}
+          href={appPath(`/${profile[0]}/${profile[1]}`)}
           text={<ProfileTitle codename={profile[0]} profile={profile[1]} />}
           active={profile[0] === codename && profile[1] === instanceName}
         />
       ))}
       <MenuDivider />
-      <MenuItem text="Home" icon="home" href="/" />
+      <MenuItem text="Home" icon="home" href={appPath('/')} />
     </>
   )
 })

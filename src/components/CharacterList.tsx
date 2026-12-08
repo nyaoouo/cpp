@@ -70,6 +70,7 @@ import {
   listQueryFields,
   resolveField,
 } from '../pkg/cpp-basic'
+import { writeClipboard } from '../obs'
 import { fieldLabel } from '../pkg/cpp-basic/queryEditorModel'
 import { MoveStep, MoveTarget, followOrder, stepTarget } from '../pkg/cpp-core/planOrder'
 import { gt } from '../pkg/gt'
@@ -241,7 +242,7 @@ export const CharacterLookupMenuItems = memo(({ character }: { character: IChara
         icon={'duplicate'}
         text={gt.gettext('复制角色名')}
         onClick={() => {
-          navigator.clipboard.writeText(character.name).then(
+          writeClipboard(character.name).then(
             async () =>
               (await AppToaster).show({
                 icon: 'tick',

@@ -1,6 +1,7 @@
 import { AnchorButton, Button, Classes, NonIdealState, TextArea } from '@blueprintjs/core'
 import { memo } from 'react'
 import { FarmLevel, FarmLevelNames } from '../Cpp'
+import { writeClipboard } from '../obs'
 import { gt } from '../pkg/gt'
 import { externalLinkProps } from './AboutList'
 import { farmFailureIssueBlock, farmFailureIssueUrl } from './farmFailureIssue'
@@ -12,7 +13,7 @@ import { AppToaster } from './Toaster'
  * is still being handled.
  */
 function copy(text: string, done: string) {
-  void navigator.clipboard.writeText(text).then(
+  void writeClipboard(text).then(
     () => AppToaster.then((t) => t.show({ icon: 'tick', intent: 'success', message: done })),
     () =>
       AppToaster.then((t) =>

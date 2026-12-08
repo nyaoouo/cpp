@@ -1,4 +1,5 @@
 import type { Cpp } from '../../Cpp'
+import { randomUUID } from '../../obs'
 import { QueryParam } from '../../pkg/cpp-basic'
 import { ListModeFav, PredefinedGameQueryPrefix, SavedQueryPrefix } from '../characterQuery'
 import { presetRowKey } from '../presetMenu'
@@ -6,7 +7,7 @@ import { presetRowKey } from '../presetMenu'
 // 都经 dataAtom 的 immer 写入，除了列宽，都与 starredTasks 一样进入撤销/重做
 
 export function saveAs(cpp: Cpp<any>, name: string, query: QueryParam): string {
-  const id = crypto.randomUUID()
+  const id = randomUUID()
   cpp.store.set(cpp.atoms.atoms.dataAtom, 'modify', (draft) => {
     draft.savedQueries.push({ id, name, query })
   })

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node scripts/build-messages.js && vite",
     "build": "node scripts/build-messages.js && tsc && vite build",
+    "build:obs": "node scripts/build-messages.js && tsc && vite build --mode obs",
     "preview": "vite preview",
     "test:coverage": "vitest run --coverage",
     "gt": "node scripts/extract-messages.js && scripts/update-messages.sh && node scripts/build-messages.js",

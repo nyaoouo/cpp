@@ -9,6 +9,7 @@ import { CppData_ArknightsKengxxiaoKoKr } from '../cpp-data-schemas/arknights-ke
 import { CppData_ArknightsKengxxiaoZhCn } from '../cpp-data-schemas/arknights-kengxxiao-zh_CN'
 import { CppData_ArknightsPrtsSkins } from '../cpp-data-schemas/arknights-prts-skins'
 import { CppData_ArknightsYituliuOperatorsurvey } from '../cpp-data-schemas/arknights-yituliu-operatorsurvey'
+import { OBS, obsPenguinUrl } from '../../obs'
 import { CONTAINER_TYPE, CONTAINER_VERSION, CppRepoObject, DataContainerObject, IDataContainer } from '../dccache'
 import { PenguinMatrix } from './sources/penguinTypes'
 
@@ -22,6 +23,7 @@ export class ArknightsKengxxiaoObject extends CppRepoObject<
 
   public constructor(public readonly lang: 'en_US' | 'zh_CN' | 'ja_JP' | 'ko_KR') {
     super(`arknights-kengxxiao-${lang}`)
+    if (OBS) this.autoUpdateThreshold = 0
   }
 }
 
@@ -36,6 +38,7 @@ export class ArknightsKengxxiaoDetailsObject extends CppRepoObject<
 
   public constructor(public readonly lang: ArknightsKengxxiaoObject['lang']) {
     super(`arknights-kengxxiao-details-${lang}`)
+    if (OBS) this.autoUpdateThreshold = 0
   }
 }
 
@@ -74,6 +77,7 @@ export class ArknightsPenguinObject extends DataContainerObject<PenguinMatrix> {
   public constructor(public readonly server: 'CN' | 'US' | 'JP' | 'KR') {
     super()
     this.name = 'arknights-penguin-' + server
+    if (OBS) this.autoUpdateThreshold = 0
   }
 
   public readonly name: string
@@ -84,9 +88,11 @@ export class ArknightsPenguinObject extends DataContainerObject<PenguinMatrix> {
 
   public async getHeader(): Promise<IDataContainer<PenguinMatrix>> {
     const res = await fetch(
-      `https://penguin-stats.io/PenguinStats/api/v2/result/matrix?${new URLSearchParams({
-        server: this.server,
-      })}`,
+      OBS
+        ? obsPenguinUrl(this.server)
+        : `https://penguin-stats.io/PenguinStats/api/v2/result/matrix?${new URLSearchParams({
+            server: this.server,
+          })}`,
     )
     if (!res.ok) {
       throw new Error(`Failed to fetch penguin: ${res.status} ${res.statusText}`)

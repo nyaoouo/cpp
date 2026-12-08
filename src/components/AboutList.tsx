@@ -5,6 +5,7 @@ import useEvent from 'react-use-event-hook'
 import { useGameAdapter } from '../Cpp'
 import { useComponents } from '../hooks/useComponents'
 import { DataContainerObject } from '../pkg/dccache'
+import { OBS } from '../obs'
 import { PSTR, gt, lpstr } from '../pkg/gt'
 import { networkAdvice } from './Err'
 import { FullLogList, SimpleLogList, useChangelogBadge, useMarkChangelogSeen } from './LogList'
@@ -77,6 +78,15 @@ const AboutLinks = memo(() => {
           </>
         }
       />
+      {OBS && (
+        <MenuItem
+          icon={'git-repo'}
+          multiline={true}
+          href={`https://github.com/nyaoouo/cpp/tree/${__CPP_COMMIT__ ?? 'obs/main'}`}
+          {...externalLinkProps}
+          text={gt.gettext('本版本源码（OBS 修改版）')}
+        />
+      )}
       <MenuDivider title={gt.gettext('数据源')} />
       {AboutDataSources && <AboutDataSources />}
       <MenuDivider title={gt.gettext('其他资源')} />

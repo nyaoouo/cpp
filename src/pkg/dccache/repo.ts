@@ -1,8 +1,11 @@
+import { OBS, obsDataRoot } from '../../obs'
 import { IDataContainer, IDataContainerHeader } from './dc'
 import { DataContainerObject } from './obj'
 
 // GitHub raw is the fallback, not the primary: it caches for ~5 minutes and is rate limited.
-const REPO_ROOTS = ['https://cpp.xivcdn.com/data', 'https://raw.githubusercontent.com/SaionjiReisaki/cpp-data/master']
+const REPO_ROOTS = OBS
+  ? [obsDataRoot()]
+  : ['https://cpp.xivcdn.com/data', 'https://raw.githubusercontent.com/SaionjiReisaki/cpp-data/master']
 
 // Once a root fails, later requests in this session start from the one that worked, so a blocked CDN
 // costs one failed request rather than one per container.

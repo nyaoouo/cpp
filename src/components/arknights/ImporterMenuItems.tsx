@@ -1,11 +1,13 @@
 import { MenuItem } from '@blueprintjs/core'
 import { memo } from 'react'
+import { OBS } from '../../obs'
 import { gt } from '../../pkg/gt'
 import { useChamber } from '../Chamber'
 import { ArkntoolsImporterDialog } from './ArkntoolsImporter'
 import { MAAItemImporterDialog } from './MAAItemImporter'
 import { MAAOperBoxImporterDialog } from './MAAOperBoxImporter'
 import { MAAOperProgressImporterDialog } from './MAAOperProgressImporter'
+import { ObsSyncMenuItem } from './ObsSyncMenuItem'
 import { SklandImporterDialog, openSklandDevice } from './SklandImporter'
 
 export const ImporterMenuItems = memo(() => {
@@ -17,6 +19,7 @@ export const ImporterMenuItems = memo(() => {
         text={gt.gettext('导入森空岛数据')}
         onClick={() => add(SklandImporterDialog, { popup: openSklandDevice() })}
       />
+      {OBS && <ObsSyncMenuItem />}
       <MenuItem
         icon={'log-in'}
         text={gt.gettext('导入 MAA「仓库识别」数据')}

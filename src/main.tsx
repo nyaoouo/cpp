@@ -7,6 +7,7 @@ import { runCpp } from './entry'
 import { GameName, RetiredGameInfo, gameAdapterLoaders, gameComponentLoaders, retiredGames } from './games'
 import './icons'
 import { LocaleBoundary, setupLocale } from './locales'
+import { OBS, appPath, appPathname, captureObsToken } from './obs'
 import { gt } from './pkg/gt'
 import { formatProfileName, getStoragePrefix } from './profiles'
 import { startTheme } from './theme'
@@ -17,7 +18,7 @@ startTheme()
 async function runApp() {
   await setupLocale()
 
-  const pathName = location.pathname
+  const pathName = appPathname()
   if (pathName[0] !== '/') throw new Error('location pathname not started with /')
 
   const parts = pathName.split('/')
@@ -44,10 +45,12 @@ async function runApp() {
         .replaceAll('%s', formatProfileName(game, profile)),
     )
     if (!create) {
-      location.href = '/'
+      location.href = appPath('/')
       return
     }
   }
+
+  if (OBS) captureObsToken(storagePrefix)
 
   const [gameAdapter, gameComponent] = await Promise.all([gameAdapterLoaders[game](), gameComponentLoaders[game]()])
   document.title = 'Closure' + formatProfileName(game, profile) + '++'
@@ -79,7 +82,7 @@ runApp().catch((e) => {
   he.appendChild(document.createElement('br'))
   const a = document.createElement('a')
   he.appendChild(a)
-  a.href = '/'
+  a.href = appPath('/')
   a.text = '[go back to home]'
   console.error(e)
 })

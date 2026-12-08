@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react-swc'
 import { execFileSync } from 'node:child_process'
 import { visualizer } from 'rollup-plugin-visualizer'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import svgr from 'vite-plugin-svgr'
 
 const chunks = {
@@ -10,7 +10,7 @@ const chunks = {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), visualizer(), svgr()],
+  plugins: [react(), visualizer(), svgr(), obsBase()],
   define: {
     __CPP_COMMIT__: JSON.stringify(headCommit()),
   },
@@ -30,6 +30,14 @@ export default defineConfig({
     },
   },
 })
+
+/** Mode `obs` serves the app under /cpp/ (src/obs.ts); every other mode keeps Vite's default base */
+function obsBase(): Plugin {
+  return {
+    name: 'obs-base',
+    config: (_config, { mode }) => (mode === 'obs' ? { base: '/cpp/' } : undefined),
+  }
+}
 
 /** What a failed farm plan reports it was built from; a build outside a git checkout has nothing to say */
 function headCommit(): string | null {

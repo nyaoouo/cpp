@@ -48,6 +48,7 @@ import { UserDataManagerButton, UserDataManagerMenuItem } from './components/Use
 import { ValueOptionButton } from './components/Value'
 import { useComponents } from './hooks/useComponents'
 import { LocaleButton } from './locales'
+import { appPath } from './obs'
 import { UpdateScheduler } from './pkg/cpp-basic'
 import { gt } from './pkg/gt'
 import { formatProfileName } from './profiles'
@@ -118,7 +119,14 @@ const ClosureButtonHeading = memo(() => {
   const ga = useGameAdapter()
   return (
     <Navbar.Heading style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
-      <img src="/favicon.png" alt="Closure++ logo" width="24" height="24" title="" style={{ marginRight: 4 }} />
+      <img
+        src={appPath('/favicon.png')}
+        alt="Closure++ logo"
+        width="24"
+        height="24"
+        title=""
+        style={{ marginRight: 4 }}
+      />
       <code>{`Closure`}</code>
       <Popover
         usePortal={true}
@@ -487,7 +495,7 @@ class ErrorBoundary extends React.Component<
           <DialogFooter
             actions={
               <>
-                <AnchorButton href={'/'} variant="minimal" icon={'home'}>
+                <AnchorButton href={appPath('/')} variant="minimal" icon={'home'}>
                   {gt.gettext('返回主页')}
                 </AnchorButton>
               </>

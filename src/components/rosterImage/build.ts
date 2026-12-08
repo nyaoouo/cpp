@@ -1,3 +1,4 @@
+import { appPath } from '../../obs'
 import type { ICharacter } from '../../pkg/cpp-basic'
 import {
   AVATAR_SIZE,
@@ -97,7 +98,7 @@ export const ROSTER_PALETTES: Record<RosterScheme, RosterPalette> = {
   },
 }
 
-export const FOOTER_LOGO_URL = '/favicon.png'
+export const FOOTER_LOGO_URL = appPath('/favicon.png')
 /** 页脚第二行，不翻译 */
 export const FOOTER_SITE_TEXT = 'cpp.orz.tools'
 
