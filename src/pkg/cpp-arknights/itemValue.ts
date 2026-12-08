@@ -1,6 +1,6 @@
 import { ItemValueFormula, ItemValueStage, solveItemValues } from '../cpp-basic/ItemValueSolver'
 import type { ArknightsAdapter } from './GameAdapter'
-import type { PenguinMatrixItem } from './sources/penguinTypes'
+import { matrixMultiplier, type PenguinMatrixItem } from './sources/penguinTypes'
 import { AK_FIXED_DROP_STAGES, AK_ITEM_GOLD, AK_ITEM_VIRTUAL_EXP } from './types'
 
 export type StageScope = 'mainline' | 'permanent' | 'open'
@@ -330,12 +330,17 @@ function costsOf(costs: { id: string; count: number }[], gold: number) {
   return result
 }
 
-/** 按 getStageInfos() 的规则把掉落矩阵组装成关卡，再按配置过滤。 */
+/**
+ * 按 getStageInfos() 的规则把掉落矩阵组装成关卡，再按配置过滤。
+ * The multiplier scales every drop, fixed ones included, never AP; it is applied here because the game inputs outlive
+ * commits that change only the matrix.
+ */
 export function assembleItemValueStages(
   gameInputs: ItemValueGameInputs,
   matrix: readonly PenguinMatrixItem[],
   now: number,
   config: Pick<ItemValueConfig, 'stageScope' | 'excludedStageIds' | 'minSamples'>,
+  multiplier = 1,
 ): ItemValueStage[] {
   const keys = new Set(matrix.map((x) => x.stageId))
   for (const stageId of keys) {
@@ -368,16 +373,17 @@ export function assembleItemValueStages(
     const info = gameInputs.stages[stageId]
     const ap = stage.retro ? (info.retroAp ?? info.ap) : info.ap
     if (!(ap > 0)) continue
-    const drops: Record<string, number> = { [AK_ITEM_GOLD]: ap * 12 }
+    const drops: Record<string, number> = { [AK_ITEM_GOLD]: ap * 12 * multiplier }
     for (const [itemId, [quantity, times]] of stage.drops) {
-      drops[itemId] = (drops[itemId] || 0) + quantity / times
+      drops[itemId] = (drops[itemId] || 0) + (quantity * multiplier) / times
     }
     result.set(stageId, { id: stageId, ap, drops, maxTimes: stage.maxTimes })
   }
   for (const fixed of gameInputs.fixedDrops) {
     const ap = gameInputs.stages[fixed.stageId]?.ap
     if (ap == null) continue
-    result.set(fixed.stageId, { id: fixed.stageId, ap, drops: { ...fixed.drops }, maxTimes: Infinity })
+    const drops = Object.fromEntries(Object.entries(fixed.drops).map(([itemId, q]) => [itemId, q * multiplier]))
+    result.set(fixed.stageId, { id: fixed.stageId, ap, drops, maxTimes: Infinity })
   }
 
   const excluded = new Set(config.excludedStageIds)
@@ -398,10 +404,11 @@ export function computeItemValuesFromInputs(
   matrix: readonly PenguinMatrixItem[],
   now: number,
   config: ItemValueConfig,
+  multiplier = 1,
 ): Exclude<ItemValueResult, { status: 'unavailable' }> {
   const startedAt = performance.now()
   try {
-    const stages = assembleItemValueStages(gameInputs, matrix, now, config)
+    const stages = assembleItemValueStages(gameInputs, matrix, now, config, multiplier)
 
     const formulas: ItemValueFormula[] = []
     const equalPairs = new Map<string, [string, string]>()
@@ -438,7 +445,8 @@ export function computeItemValuesFromInputs(
     const ce6Lmd = gameInputs.fixedDrops.find((x) => x.stageId === 'wk_melee_6')?.drops[AK_ITEM_GOLD]
     const ce6Ap = gameInputs.stages['wk_melee_6']?.ap
     if (!ce6Lmd || !ce6Ap) throw new Error('CE-6 is missing from the game inputs')
-    const sanityPerLmd = ce6Ap / ce6Lmd
+    if (!(multiplier > 0)) throw new Error('The drop multiplier is 0, so no stage drops anything to price by')
+    const sanityPerLmd = ce6Ap / (ce6Lmd * multiplier)
 
     const fixed: Record<string, number> = {}
     fixed[AK_ITEM_GOLD] = config.lmdCoefficient * sanityPerLmd
@@ -446,7 +454,8 @@ export function computeItemValuesFromInputs(
     for (const [itemId, gainExp] of Object.entries(gameInputs.expItems)) {
       fixed[itemId] = gainExp * fixed[AK_ITEM_VIRTUAL_EXP]
     }
-    Object.assign(fixed, config.fixedValues)
+    // Pins are values at M = 1, so every solved value scales exactly 1/M
+    for (const [itemId, v] of Object.entries(config.fixedValues)) fixed[itemId] = v / multiplier
 
     const solution = solveItemValues({
       stages,
@@ -490,7 +499,13 @@ export function computeArknightsItemValues(ga: ArknightsAdapter, config: ItemVal
     console.error('[itemValue] failed to export game inputs', e)
     return { status: 'error', reason: e instanceof Error ? e.message : String(e) }
   }
-  return computeItemValuesFromInputs(gameInputs, dm.raw.penguinMatrix.matrix, Date.now(), config)
+  return computeItemValuesFromInputs(
+    gameInputs,
+    dm.raw.penguinMatrix.matrix,
+    Date.now(),
+    config,
+    matrixMultiplier(dm.raw.penguinMatrix),
+  )
 }
 
 /** 开发用：在控制台比较本模块组装的关卡与 getStageInfos()，返回差异；为空即一致。 */
@@ -500,6 +515,7 @@ export function checkStageAssembly(ga: ArknightsAdapter): string[] {
     ga.getDataManager().raw.penguinMatrix.matrix,
     Date.now(),
     { stageScope: 'open', excludedStageIds: [], minSamples: 0 },
+    matrixMultiplier(ga.getDataManager().raw.penguinMatrix),
   )
   const theirs = ga.getStageInfos()
   const diffs: string[] = []

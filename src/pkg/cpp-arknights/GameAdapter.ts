@@ -37,6 +37,7 @@ import {
 import { EnemyLevel, MissionCatalog, MissionModule, MissionStageInfo } from './moduleMissions'
 import { recruitTagsOf } from './recruit'
 import { SkinCatalog, buildSkinCatalog } from './skins'
+import { matrixMultiplier } from './sources/penguinTypes'
 import { editableUniEquips } from './statusEdit'
 import { HeyboxSurveySource, SurveySource, YituliuSurveySource, toTierShares } from './survey'
 import { TrainingCost } from './trainingCost'
@@ -1237,6 +1238,7 @@ export class ArknightsAdapter implements IGameAdapter<Arknights> {
         this.zoneNames[stageInfo.zoneId] = [zone?.zoneNameFirst?.trim() || '', zone?.zoneNameSecond?.trim() || '']
       }
     }
+    const multiplier = matrixMultiplier(this.dataManager.raw.penguinMatrix)
     const matrixKeys = new Set(this.dataManager.raw.penguinMatrix.matrix.map((x) => x.stageId))
     for (const stageId of matrixKeys) {
       if (stageId.endsWith('_rep')) {
@@ -1280,10 +1282,10 @@ export class ArknightsAdapter implements IGameAdapter<Arknights> {
 
         if (!stageInfo.apCost) console.log(stageInfo)
         stage.setAp(stageInfo.apCost)
-        stage.addDrop(AK_ITEM_GOLD, stageInfo.apCost * 12)
+        stage.addDrop(AK_ITEM_GOLD, stageInfo.apCost * 12 * multiplier)
       }
 
-      stage.addDrop(i.itemId, i.quantity, i.times)
+      stage.addDrop(i.itemId, i.quantity * multiplier, i.times)
     }
 
     // Without the matrix there are no stages at all, as the 刷图 area, the 关卡 panel and the arkntools export say,
@@ -1293,8 +1295,8 @@ export class ArknightsAdapter implements IGameAdapter<Arknights> {
       const stageInfo = this.dataManager.raw.exStage.stages[fixed.stageId]
       const stage = new ArknightsStageInfo(this, stageInfo)
       stage.setAp(stageInfo.apCost)
-      for (const [itemId, quantity] of Object.entries(fixed.drops)) stage.addDrop(itemId, quantity)
-      if (fixed.apGold) stage.addDrop(AK_ITEM_GOLD, stageInfo.apCost * 12)
+      for (const [itemId, quantity] of Object.entries(fixed.drops)) stage.addDrop(itemId, quantity * multiplier)
+      if (fixed.apGold) stage.addDrop(AK_ITEM_GOLD, stageInfo.apCost * 12 * multiplier)
       map.set(fixed.stageId, stage)
       this.stageInfo[fixed.stageId] = stage
       loadZoneName(stageInfo, false)
