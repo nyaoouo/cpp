@@ -3,6 +3,7 @@ import { useAtom, useSetAtom } from 'jotai'
 import { memo, useContext, useMemo, useRef } from 'react'
 import useEvent from 'react-use-event-hook'
 import { useGameAdapter } from '../../Cpp'
+import { OBS } from '../../obs'
 import type { IZoneInfo } from '../../pkg/cpp-basic'
 import { MaterialGroup } from '../../pkg/cpp-arknights/stageEfficiency'
 import { ArknightsStageCategory } from '../../pkg/cpp-arknights/zones'
@@ -15,6 +16,7 @@ import { useFocusFrame, useRequestFrame } from '../focusFrame'
 import { groupStages } from '../stageGroups'
 import type { SidebarPanel } from '../types'
 import { useDropDataNotice } from './DropDataMissing'
+import { ObsStageSetSwitch } from './ObsStageSetSwitch'
 import { StagesWide } from './StagePanelWide'
 import {
   EfficiencyText,
@@ -249,6 +251,7 @@ const StagesBodyContent = memo(() => {
   return (
     <div className="cpp-stages-body">
       <div className="cpp-stages-filter">
+        {OBS && <ObsStageSetSwitch fill hint="body" />}
         <StageViewSwitch view={nav.view} onChange={nav.setView} fill />
         <InputGroup
           type="search"

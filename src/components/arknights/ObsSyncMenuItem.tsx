@@ -2,7 +2,7 @@ import { MenuItem } from '@blueprintjs/core'
 import { memo } from 'react'
 import useEvent from 'react-use-event-hook'
 import { useCpp, useGameAdapter } from '../../Cpp'
-import { getObsToken, obsPlayerUrl } from '../../obs'
+import { getObsToken, obsPlayerUrl, refreshObsStages } from '../../obs'
 import { Arknights, ArknightsAdapter } from '../../pkg/cpp-arknights'
 import { toSklandInput } from '../../pkg/cpp-arknights/skland'
 import { gt } from '../../pkg/gt'
@@ -14,7 +14,8 @@ function notice(message: string) {
 }
 
 /** 「从 OBS 同步」: pulls the token's player from the OBS server in Skland format and imports it like 「导入森空岛数据」 */
-export const ObsSyncMenuItem = memo(() => {
+// PURE: keeps the component, and the obs URLs it reaches, out of the default build
+export const ObsSyncMenuItem = /* @__PURE__ */ memo(() => {
   const cpp = useCpp()
   const ga = useGameAdapter<Arknights>() as ArknightsAdapter
   const importSkland = useSklandImport()
@@ -37,6 +38,8 @@ export const ObsSyncMenuItem = memo(() => {
       }
       const body = await res.json()
       await importSkland(toSklandInput(body.skland))
+      // The save changed, so may the stages it can play
+      void refreshObsStages(cpp.store, cpp.storagePrefix)
     } catch (e) {
       console.error(e)
       notice(e instanceof Error ? e.message : String(e))

@@ -20,6 +20,7 @@ import useEvent from 'react-use-event-hook'
 import { Cpp, FarmLevel, FarmLevelNames, FarmLevelShortNames, Level, useCpp, useGameAdapter } from '../Cpp'
 import { useComponents } from '../hooks/useComponents'
 import { useRequest } from '../hooks/useRequest'
+import { OBS, obsForbiddenFor, obsStagesAtom, useObsStagesLoader } from '../obs'
 import { FARM_PLANNER_PRECISION, FarmPlanner, IGame, IStageInfo } from '../pkg/cpp-basic'
 import { FarmFailure, encodeFarmFailure } from '../pkg/cpp-basic/farmFailure'
 import { UserDataAtomHolder } from '../pkg/cpp-core/UserData'
@@ -98,16 +99,21 @@ export async function plan(cpp: Cpp<IGame>, farmLevel: FarmLevel) {
   const generation = store.get(cpp.gameDataGenerationAtom)
   const dataAtomValue = store.get(atoms.dataAtom)
   const preferenceAtomValue = store.get(cpp.preferenceAtoms.preferenceAtom)
+  const obsForbidden = () => obsForbiddenFor(cpp)
+  const forbiddenKey = OBS ? obsForbidden().join(',') : ''
   const expired = () =>
     store.get(cpp.gameDataGenerationAtom) !== generation ||
     store.get(atoms.dataAtom) !== dataAtomValue ||
-    store.get(cpp.preferenceAtoms.preferenceAtom) !== preferenceAtomValue
+    store.get(cpp.preferenceAtoms.preferenceAtom) !== preferenceAtomValue ||
+    (OBS && obsForbidden().join(',') !== forbiddenKey)
   const quantities = store.get(atoms.itemQuantities)
   const considerAtom = getLevelTaskRequirementsAtom(atoms, consider)
   const considerRequirements = considerAtom ? store.get(considerAtom) : undefined
   const requirements = store.get(getLevelTaskRequirementsAtom(atoms, target))
   const forbiddenFormulaTags = store.get(cpp.preferenceAtoms.forbiddenFormulaTagsAtom)
-  const forbiddenStageIds = store.get(cpp.preferenceAtoms.forbiddenStageIdsAtom)
+  const userForbiddenStageIds = store.get(cpp.preferenceAtoms.forbiddenStageIdsAtom)
+  // In obs mode `player`, also the stages the token's player cannot enter; the user's own list is left as it is
+  const forbiddenStageIds = OBS ? obsForbidden() : userForbiddenStageIds
 
   const solve = async (
     level: Level,
@@ -264,6 +270,8 @@ export const FarmList = memo(() => {
   useAtomValue(cpp.gameDataGenerationAtom)
   useAtomValue(cpp.atoms.atoms.dataAtom)
   useAtomValue(cpp.preferenceAtoms.preferenceAtom)
+  useAtomValue(obsStagesAtom)
+  useObsStagesLoader(cpp.store, cpp.storagePrefix)
 
   useEffect(() => {
     if (error) {

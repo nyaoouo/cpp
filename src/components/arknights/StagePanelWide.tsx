@@ -3,6 +3,7 @@ import { useAtomValue } from 'jotai'
 import { selectAtom } from 'jotai/utils'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useGameAdapter } from '../../Cpp'
+import { OBS } from '../../obs'
 import { MaterialGroup } from '../../pkg/cpp-arknights/stageEfficiency'
 import { gt } from '../../pkg/gt'
 import { CountTag, StageToggleProps, TriStateCheckbox } from '../ConfigUi'
@@ -11,6 +12,7 @@ import { focusFrameAtom, measureIn, useFocusFrame } from '../focusFrame'
 import { StageCategoryGroup, groupStages } from '../stageGroups'
 import { ValueTag } from '../Value'
 import { useDropDataNotice } from './DropDataMissing'
+import { ObsStageSetSwitch } from './ObsStageSetSwitch'
 import {
   DropList,
   EfficiencyText,
@@ -377,6 +379,7 @@ const StagesWideContent = memo(() => {
           </span>
         ) : null}
         <span className="cpp-stages-spacer" />
+        {OBS && <ObsStageSetSwitch hint="wide" />}
         <Tag minimal className="cpp-stages-total">
           {gt
             .pgettext('stage panel', '已启用 %s') /* I10N: %s: enabled stages / all stages, e.g. 534/571 */
