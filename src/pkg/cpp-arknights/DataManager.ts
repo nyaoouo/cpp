@@ -86,6 +86,13 @@ export class ArknightsSources implements DataSources {
 
 const emptyRecruit: RecruitData = { tags: [], pool: [] }
 
+/** Level up and elite costs as OBS serves them, scaled by its growth cost multiplier */
+interface ObsGameConst {
+  characterExpMap: number[][]
+  characterUpgradeCostMap: number[][]
+  evolveGoldCost: number[][]
+}
+
 function extractRaw(sources: ArknightsSources, getContainer: ContainerGetter, getOptional: OptionalContainerGetter) {
   const k = getContainer(sources.kengxxiao)
   // Penguin Statistics has no second host and the surveys come from other sites. Without the matrix there are no stages,
@@ -133,6 +140,8 @@ function extractRaw(sources: ArknightsSources, getContainer: ContainerGetter, ge
     },
     // Nor exRecruit, before it published the public recruitment pool
     exRecruit: k.data.exRecruit ?? emptyRecruit,
+    // Only OBS publishes it, and only while it scales growth costs
+    exGameConst: (k.data as { exGameConst?: ObsGameConst }).exGameConst,
     penguinMatrix: penguin,
     yituliuSurvey,
     heyboxSurvey,
@@ -228,7 +237,7 @@ function transform(s: ArknightsSnapshot) {
     characters: generateCharacters(s),
     skills: generateSkills(s),
     uniEquips: generateUniEquips(s),
-    constants: generateConstants(),
+    constants: generateConstants(s.raw.exGameConst),
     items: generateItems(s),
     baseBuffs: generateBaseBuffs(s),
     formulas: generateFormulas(s),
@@ -357,7 +366,7 @@ export function generateBaseBuffs(s: ArknightsSnapshot) {
   return buffs
 }
 
-function generateConstants() {
+function generateConstants(served: ObsGameConst | undefined) {
   return {
     modUnlockLevel: [-1, -1, -1, 40, 50, 60],
     maxLevel: [[30], [30], [40, 55], [45, 60, 70], [50, 70, 80], [50, 80, 90]],
@@ -414,6 +423,8 @@ function generateConstants() {
       [20000, 120000],
       [30000, 180000],
     ],
+    // The served maps replace the built-in ones above
+    ...served,
   }
 }
 
